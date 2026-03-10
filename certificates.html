@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificates - CVMS</title>
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shield-alt" style="color: var(--white); font-size: 24px;"></i>
+                <span class="sidebar-title">CVMS</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                    Dashboard
+                </a>
+                <a href="children.html" class="nav-item">
+                    <i class="fas fa-child nav-icon"></i>
+                    Children
+                </a>
+                <a href="vaccinations.html" class="nav-item">
+                    <i class="fas fa-syringe nav-icon"></i>
+                    Vaccinations
+                </a>
+                <a href="appointments.html" class="nav-item">
+                    <i class="fas fa-calendar-check nav-icon"></i>
+                    Appointments
+                </a>
+                <a href="certificates.html" class="nav-item active">
+                    <i class="fas fa-certificate nav-icon"></i>
+                    Certificates
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fas fa-cog nav-icon"></i>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="user-name">Loading...</div>
+                        <div class="user-role" id="user-role">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="Utils.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-container">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Vaccination Certificates</h1>
+                        <p class="page-subtitle">Generate and download vaccination certificates</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="notification-bell" onclick="Notifications.toggle()">
+                            <i class="fas fa-bell"></i>
+                            <span class="bell-dot" id="bell-dot"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Certificate Generator -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Generate Certificate</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="certificate-form">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--spacing-lg);">
+                                <div class="form-group">
+                                    <label class="form-label" for="certificate-child">
+                                        <i class="fas fa-child" style="margin-right: var(--spacing-sm);"></i>
+                                        Select Child *
+                                    </label>
+                                    <select id="certificate-child" class="form-select" required>
+                                        <option value="">Choose a child</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="certificate-type">
+                                        <i class="fas fa-file-alt" style="margin-right: var(--spacing-sm);"></i>
+                                        Certificate Type *
+                                    </label>
+                                    <select id="certificate-type" class="form-select" required>
+                                        <option value="completion">Vaccination Completion</option>
+                                        <option value="partial">Partial Vaccination Record</option>
+                                        <option value="specific">Specific Vaccine Certificate</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group" id="vaccine-selector" style="display: none;">
+                                <label class="form-label" for="specific-vaccine">
+                                    <i class="fas fa-syringe" style="margin-right: var(--spacing-sm);"></i>
+                                    Select Vaccine
+                                </label>
+                                <select id="specific-vaccine" class="form-select">
+                                    <option value="">Choose a vaccine</option>
+                                </select>
+                            </div>
+
+                            <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-lg);">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-magic"></i>
+                                    Generate Certificate
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="printCertificate()">
+                                    <i class="fas fa-print"></i>
+                                    Print Certificate
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Certificate Preview -->
+                <div class="card" id="certificate-preview" style="display: none;">
+                    <div class="card-header">
+                        <h2>Certificate Preview</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="certificate-content" style="background: var(--white); border: 2px solid var(--gray-200); border-radius: var(--radius-lg); padding: var(--spacing-2xl); text-align: center; position: relative;">
+                            <!-- Certificate content will be generated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Previous Certificates -->
+                <div class="section-header">
+                    <h2>Generated Certificates</h2>
+                </div>
+
+                <div id="certificates-list" class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-spinner loading-spinner"></i>
+                    </div>
+                    <p>Loading certificates...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notification-panel">
+        <div class="notification-header">
+            <h4>Notifications</h4>
+            <button onclick="Notifications.toggle()" style="background: none; border: none; font-size: var(--font-size-lg); cursor: pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="notification-list">
+            <!-- Notifications will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/database.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/notifications.js"></script>
+    <script src="assets/js/app-logic.js"></script>
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentCertificateData = null;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            currentUser = Utils.checkAuth();
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Update user info in sidebar
+            updateUserInfo();
+
+            // Initialize database
+            Database.init();
+
+            // Load children
+            loadChildren();
+
+            // Load certificates list
+            loadCertificatesList();
+
+            // Handle certificate type change
+            document.getElementById('certificate-type').addEventListener('change', function() {
+                const vaccineSelector = document.getElementById('vaccine-selector');
+                vaccineSelector.style.display = this.value === 'specific' ? 'block' : 'none';
+            });
+
+            // Check for notifications
+            Notifications.checkUpcomingVaccinations();
+        });
+
+        // Update user information in sidebar
+        function updateUserInfo() {
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('user-role').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+            document.getElementById('user-avatar').innerHTML = `<i class="fas fa-${currentUser.role === 'hospital' ? 'hospital' : 'user'}"></i>`;
+        }
+
+        // Load children
+        function loadChildren() {
+            const childSelect = document.getElementById('certificate-child');
+
+            let children = [];
+            if (currentUser.role === 'parent') {
+                children = Database.getAll('children').filter(child => child.parentId === currentUser.id);
+            } else {
+                children = Database.getAll('children');
+            }
+
+            children.forEach(child => {
+                const option = document.createElement('option');
+                option.value = child.id;
+                option.textContent = child.name;
+                childSelect.appendChild(option);
+            });
+
+            // Handle child selection change
+            childSelect.addEventListener('change', function() {
+                loadVaccinesForChild(this.value);
+            });
+        }
+
+        // Load vaccines for selected child
+        function loadVaccinesForChild(childId) {
+            const vaccineSelect = document.getElementById('specific-vaccine');
+            vaccineSelect.innerHTML = '<option value="">Choose a vaccine</option>';
+
+            if (!childId) return;
+
+            const vaccinations = Database.getAll('vaccinations')
+                .filter(v => v.childId === childId && v.completed)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            vaccinations.forEach(vaccination => {
+                const option = document.createElement('option');
+                option.value = vaccination.id;
+                option.textContent = vaccination.vaccineName;
+                vaccineSelect.appendChild(option);
+            });
+        }
+
+        // Handle certificate form submission
+        document.getElementById('certificate-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const childId = document.getElementById('certificate-child').value;
+            const certificateType = document.getElementById('certificate-type').value;
+            const specificVaccineId = document.getElementById('specific-vaccine').value;
+
+            generateCertificate(childId, certificateType, specificVaccineId);
+        });
+
+        // Generate certificate
+        function generateCertificate(childId, type, specificVaccineId) {
+            const child = Database.getById('children', childId);
+            if (!child) {
+                Notifications.send('Error', 'Child not found', 'error');
+                return;
+            }
+
+            const vaccinations = Database.getAll('vaccinations').filter(v => v.childId === childId);
+            const completedVaccinations = vaccinations.filter(v => v.completed);
+
+            let certificateTitle = '';
+            let certificateContent = '';
+
+            if (type === 'completion') {
+                certificateTitle = 'Vaccination Completion Certificate';
+                certificateContent = generateCompletionCertificate(child, completedVaccinations);
+            } else if (type === 'partial') {
+                certificateTitle = 'Partial Vaccination Record';
+                certificateContent = generatePartialCertificate(child, vaccinations);
+            } else if (type === 'specific') {
+                const vaccination = Database.getById('vaccinations', specificVaccineId);
+                if (!vaccination) {
+                    Notifications.send('Error', 'Vaccine not found', 'error');
+                    return;
+                }
+                certificateTitle = `${vaccination.vaccineName} Certificate`;
+                certificateContent = generateSpecificCertificate(child, vaccination);
+            }
+
+            // Store certificate data for printing
+            currentCertificateData = {
+                title: certificateTitle,
+                content: certificateContent,
+                child: child,
+                generatedAt: new Date().toISOString()
+            };
+
+            // Display certificate
+            displayCertificate(certificateTitle, certificateContent);
+
+            // Save certificate record
+            saveCertificateRecord(currentCertificateData);
+
+            Notifications.send('Certificate Generated', 'Certificate has been generated successfully!', 'success');
+        }
+
+        // Generate completion certificate
+        function generateCompletionCertificate(child, completedVaccinations) {
+            const age = Utils.calculateAge(child.dob);
+            const totalVaccines = 25; // Standard UIP schedule
+            const completionRate = Math.round((completedVaccinations.length / totalVaccines) * 100);
+
+            return `
+                <div style="border: 3px solid var(--primary-blue); border-radius: var(--radius-lg); padding: var(--spacing-2xl); background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);">
+                    <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                        <h1 style="color: var(--primary-blue); font-size: 2.5rem; margin-bottom: var(--spacing-sm); font-weight: 800;">Certificate of Vaccination</h1>
+                        <div style="width: 100px; height: 4px; background: var(--primary-blue); margin: 0 auto; border-radius: 2px;"></div>
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                        <h2 style="color: var(--gray-800); font-size: 1.5rem; margin-bottom: var(--spacing-sm);">This is to certify that</h2>
+                        <h1 style="color: var(--primary-purple); font-size: 2rem; font-weight: 700; margin-bottom: var(--spacing-sm);">${child.name}</h1>
+                        <p style="color: var(--gray-600); font-size: 1.1rem;">Date of Birth: ${Utils.formatDate(child.dob)} (${age.years} years, ${age.months} months old)</p>
+                        ${child.aadhaar ? `<p style="color: var(--gray-600); font-size: 1rem;">Aadhaar Number: ${child.aadhaar}</p>` : ''}
+                    </div>
+
+                    <div style="margin-bottom: var(--spacing-xl);">
+                        <h3 style="color: var(--gray-800); text-align: center; margin-bottom: var(--spacing-lg);">has received the following vaccinations:</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+                            ${completedVaccinations.map(v => `
+                                <div style="background: var(--white); padding: var(--spacing-md); border-radius: var(--radius-md); border: 1px solid var(--gray-200);">
+                                    <strong>${v.vaccineName}</strong><br>
+                                    <small style="color: var(--gray-600);">Completed: ${Utils.formatDate(v.date)}</small>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                        <div style="display: inline-block; background: var(--success-green); color: white; padding: var(--spacing-md) var(--spacing-xl); border-radius: var(--radius-lg); font-weight: 600;">
+                            Completion Rate: ${completionRate}%
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                        <div>
+                            <p style="color: var(--gray-600); font-size: 0.9rem;">Generated on: ${Utils.formatDate(new Date())}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="width: 120px; height: 60px; border: 2px solid var(--primary-blue); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--spacing-sm);">
+                                <i class="fas fa-shield-alt" style="font-size: 2rem; color: var(--primary-blue);"></i>
+                            </div>
+                            <p style="color: var(--gray-600); font-size: 0.8rem; margin: 0;">Authorized Signature</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate partial certificate
+        function generatePartialCertificate(child, allVaccinations) {
+            const completed = allVaccinations.filter(v => v.completed);
+            const pending = allVaccinations.filter(v => !v.completed);
+
+            return `
+                <div style="border: 3px solid var(--warning-orange); border-radius: var(--radius-lg); padding: var(--spacing-2xl); background: linear-gradient(135deg, #fefce8 0%, #fde68a 100%);">
+                    <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                        <h1 style="color: var(--warning-orange); font-size: 2.5rem; margin-bottom: var(--spacing-sm); font-weight: 800;">Vaccination Record</h1>
+                        <div style="width: 100px; height: 4px; background: var(--warning-orange); margin: 0 auto; border-radius: 2px;"></div>
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                        <h2 style="color: var(--gray-800); font-size: 1.5rem;">Child: ${child.name}</h2>
+                        <p style="color: var(--gray-600);">Date of Birth: ${Utils.formatDate(child.dob)}</p>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-xl);">
+                        <div>
+                            <h3 style="color: var(--success-green); margin-bottom: var(--spacing-md);">Completed Vaccinations (${completed.length})</h3>
+                            <div style="display: grid; gap: var(--spacing-sm);">
+                                ${completed.map(v => `
+                                    <div style="background: var(--white); padding: var(--spacing-sm); border-radius: var(--radius-sm); border-left: 4px solid var(--success-green);">
+                                        <strong>${v.vaccineName}</strong> - ${Utils.formatDate(v.date)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 style="color: var(--danger-red); margin-bottom: var(--spacing-md);">Pending Vaccinations (${pending.length})</h3>
+                            <div style="display: grid; gap: var(--spacing-sm);">
+                                ${pending.map(v => `
+                                    <div style="background: var(--white); padding: var(--spacing-sm); border-radius: var(--radius-sm); border-left: 4px solid var(--danger-red);">
+                                        <strong>${v.vaccineName}</strong> - Due: ${Utils.formatDate(v.dueDate)}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: var(--spacing-xl);">
+                        <p style="color: var(--gray-600); font-size: 0.9rem;">Generated on: ${Utils.formatDate(new Date())}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate specific vaccine certificate
+        function generateSpecificCertificate(child, vaccination) {
+            return `
+                <div style="border: 3px solid var(--success-green); border-radius: var(--radius-lg); padding: var(--spacing-2xl); background: linear-gradient(135deg, #f0fdf4 0%, #bbf7d0 100%);">
+                    <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                        <h1 style="color: var(--success-green); font-size: 2.5rem; margin-bottom: var(--spacing-sm); font-weight: 800;">Vaccine Certificate</h1>
+                        <div style="width: 100px; height: 4px; background: var(--success-green); margin: 0 auto; border-radius: 2px;"></div>
+                    </div>
+
+                    <div style="text-align: center; margin-bottom: var(--spacing-xl);">
+                        <h2 style="color: var(--gray-800); font-size: 1.5rem;">This certifies that</h2>
+                        <h1 style="color: var(--primary-purple); font-size: 2rem; font-weight: 700; margin-bottom: var(--spacing-sm);">${child.name}</h1>
+                        <p style="color: var(--gray-600);">has received the vaccination for</p>
+                        <h1 style="color: var(--success-green); font-size: 1.8rem; font-weight: 700; margin-bottom: var(--spacing-sm);">${vaccination.vaccineName}</h1>
+                        <p style="color: var(--gray-600);">on ${Utils.formatDate(vaccination.date)}</p>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: var(--spacing-xl);">
+                        <div>
+                            <p style="color: var(--gray-600); font-size: 0.9rem;">Generated on: ${Utils.formatDate(new Date())}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="width: 120px; height: 60px; border: 2px solid var(--success-green); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--spacing-sm);">
+                                <i class="fas fa-check-circle" style="font-size: 2rem; color: var(--success-green);"></i>
+                            </div>
+                            <p style="color: var(--gray-600); font-size: 0.8rem; margin: 0;">Verified</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Display certificate
+        function displayCertificate(title, content) {
+            const preview = document.getElementById('certificate-preview');
+            const contentDiv = document.getElementById('certificate-content');
+
+            contentDiv.innerHTML = content;
+            preview.style.display = 'block';
+
+            // Scroll to preview
+            preview.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Print certificate
+        function printCertificate() {
+            if (!currentCertificateData) {
+                Notifications.send('Error', 'Please generate a certificate first', 'error');
+                return;
+            }
+
+            Utils.printElement('certificate-content');
+        }
+
+        // Save certificate record
+        function saveCertificateRecord(certificateData) {
+            const record = {
+                id: Date.now().toString(),
+                childId: certificateData.child.id,
+                type: certificateData.title,
+                generatedAt: certificateData.generatedAt,
+                generatedBy: currentUser.id
+            };
+
+            // Save to localStorage (in a real app, this would go to a database)
+            const certificates = JSON.parse(localStorage.getItem('cvms_certificates') || '[]');
+            certificates.push(record);
+            localStorage.setItem('cvms_certificates', JSON.stringify(certificates));
+
+            // Reload certificates list
+            loadCertificatesList();
+        }
+
+        // Load certificates list
+        function loadCertificatesList() {
+            const container = document.getElementById('certificates-list');
+            const certificates = JSON.parse(localStorage.getItem('cvms_certificates') || '[]');
+
+            // Filter by user role
+            let userCertificates = certificates;
+            if (currentUser.role === 'parent') {
+                const userChildren = Database.getAll('children').filter(child => child.parentId === currentUser.id);
+                const childIds = userChildren.map(child => child.id);
+                userCertificates = certificates.filter(cert => childIds.includes(cert.childId));
+            }
+
+            if (userCertificates.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <p>No certificates generated yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<div style="display: grid; gap: var(--spacing-md);">';
+
+            userCertificates.reverse().forEach(cert => {
+                const child = Database.getById('children', cert.childId);
+                if (child) {
+                    html += `
+                        <div class="card">
+                            <div class="card-body">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <h4 style="margin: 0; color: var(--gray-900);">${cert.type}</h4>
+                                        <p style="margin: 0; color: var(--gray-600); font-size: var(--font-size-sm);">
+                                            ${child.name} • Generated on ${Utils.formatDate(cert.generatedAt)}
+                                        </p>
+                                    </div>
+                                    <div style="display: flex; gap: var(--spacing-sm);">
+                                        <button class="btn btn-primary btn-sm" onclick="regenerateCertificate('${cert.id}')">
+                                            <i class="fas fa-redo"></i>
+                                            Regenerate
+                                        </button>
+                                        <button class="btn btn-secondary btn-sm" onclick="downloadCertificate('${cert.id}')">
+                                            <i class="fas fa-download"></i>
+                                            Download
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Regenerate certificate
+        function regenerateCertificate(certId) {
+            const certificates = JSON.parse(localStorage.getItem('cvms_certificates') || '[]');
+            const cert = certificates.find(c => c.id === certId);
+            if (cert) {
+                document.getElementById('certificate-child').value = cert.childId;
+                // Trigger form submission with appropriate type
+                Notifications.send('Info', 'Please select certificate type and regenerate', 'info');
+            }
+        }
+
+        // Download certificate (placeholder)
+        function downloadCertificate(certId) {
+            Notifications.send('Info', 'Download functionality coming soon!', 'info');
+        }
+    </script>
+</body>
+</html>
+                        <div class="notification-bell" onclick="Notifications.toggle()">🔔<span class="bell-dot" id="bellDot"></span></div>
+                        <div class="notification-panel"></div>
+                    </div>
+                </div>
+                <div id="certificatesList"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/database.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/notifications.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
+            const user = getCurrentUser();
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.role === 'parent' ? 'Parent' : 'Hospital';
+            loadCertificates();
+            document.getElementById('logoutBtn').addEventListener('click', () => { if(confirm('Logout?')) { logout(); window.location.href = 'login.html'; } });
+        });
+
+        function loadCertificates() {
+            const user = getCurrentUser();
+            let children = user.role === 'parent' ? DB.where('children', c => c.parentId === user.id) : DB.getAll('children');
+            const list = document.getElementById('certificatesList');
+            
+            if (children.length === 0) {
+                list.innerHTML = '<div style=\"text-align: center; padding: 60px 20px; color: #999;\"><div style=\"font-size: 4rem; margin-bottom: 16px;\">📜</div><p>No children with vaccinations</p></div>';
+                return;
+            }
+
+            const certs = children.flatMap(child => {
+                const vaccines = DB.where('vaccinations', v => v.childId === child.id && v.status === 'completed');
+                return vaccines.length > 0 ? [{child, vaccines}] : [];
+            });
+
+            if (certs.length === 0) {
+                list.innerHTML = '<div style=\"text-align: center; padding: 60px 20px; color: #999;\"><div style=\"font-size: 4rem; margin-bottom: 16px;\">📜</div><p>No completed vaccinations</p></div>';
+                return;
+            }
+
+            list.innerHTML = certs.map(({child, vaccines}) => `
+                <div class="cert-card">
+                    <div class="cert-header">
+                        <h2>🏆 Vaccination Certificate</h2>
+                        <p style="opacity: 0.8; margin: 0;">Proof of Immunization</p>
+                    </div>
+                    <div class="cert-body">
+                        <div class="cert-detail"><strong>Child Name:</strong> ${child.name}</div>
+                        <div class="cert-detail"><strong>Date of Birth:</strong> ${formatDate(child.dob)}</div>
+                        <div class="cert-detail"><strong>Vaccinations Completed:</strong> ${vaccines.length}</div>
+                        <div class="cert-detail"><strong>Completion Date:</strong> ${new Date().toLocaleDateString()}</div>
+                        <div class="cert-detail" style="margin-top: 16px; font-size: 0.85rem; opacity: 0.7;">Certificate ID: CERT-${child.id.substring(0, 8).toUpperCase()}</div>
+                    </div>
+                    <div class="cert-actions">
+                        <button onclick="printCertificate('${child.id}')">🖨️ Print</button>
+                        <button onclick="downloadCertificate('${child.id}')">📥 Download</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function printCertificate(childId) {
+            const child = DB.getById('children', childId);
+            const windowContent = `
+                <html><head><title>Certificate - ${child.name}</title></head><body>
+                <h1>Vaccination Certificate</h1>
+                <p>Child: ${child.name}</p>
+                <p>DOB: ${formatDate(child.dob)}</p>
+                <p>Date: ${new Date().toLocaleDateString()}</p>
+                </body></html>
+            `;
+            const printWin = window.open('', '', 'height=500,width=800');
+            printWin.document.write(windowContent);
+            printWin.print();
+        }
+
+        function downloadCertificate(childId) {
+            const child = DB.getById('children', childId);
+            const text = `VACCINATION CERTIFICATE\n\nChild: ${child.name}\nDOB: ${formatDate(child.dob)}\nDate: ${new Date().toLocaleDateString()}\n\nThis certifies that vaccinations have been completed.`;
+            const blob = new Blob([text], {type: 'text/plain'});
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `certificate_${child.name.replace(/\s/g, '_')}.txt`;
+            a.click();
+        }
+    </script>
+</body>
+</html>

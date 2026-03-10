@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vaccinations - CVMS</title>
+    <link rel="stylesheet" href="assets/css/components.css">
+    <style>
+        .children-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .child-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .child-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .child-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .child-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .child-details {
+            color: #666;
+            font-size: 0.875rem;
+            margin-bottom: 12px;
+        }
+
+        .child-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .stat-label {
+            color: #666;
+        }
+
+        .vaccine-timeline {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline-header {
+            background: #f8fafc;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .timeline-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .timeline-subtitle {
+            color: #666;
+            margin: 4px 0 0 0;
+            font-size: 0.875rem;
+        }
+
+        .vaccine-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .vaccine-item:last-child {
+            border-bottom: none;
+        }
+
+        .vaccine-info h4 {
+            margin: 0 0 4px 0;
+            color: #1f2937;
+            font-size: 1rem;
+        }
+
+        .vaccine-info p {
+            margin: 0;
+            color: #666;
+            font-size: 0.875rem;
+        }
+
+        .vaccine-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .vaccine-status.completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .vaccine-status.pending {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .vaccine-status.overdue {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .vaccine-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state div {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .section-spacer {
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span style="font-size: 1.5rem;">🏥</span>
+                <span class="sidebar-title">CVMS Hospital</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="children.html" class="nav-item" data-page="children">
+                    <span class="nav-icon">👶</span>
+                    <span class="nav-text">Children</span>
+                </a>
+                <a href="vaccinations.html" class="nav-item active" data-page="vaccinations">
+                    <span class="nav-icon">💉</span>
+                    <span class="nav-text">Vaccinations</span>
+                </a>
+                <a href="appointments.html" class="nav-item" data-page="appointments">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-text">Appointments</span>
+                </a>
+                <a href="certificates.html" class="nav-item" data-page="certificates">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-text">Certificates</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">🏥</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Hospital</div>
+                        <div class="user-role">Hospital</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="logoutBtn" style="width: 100%;">
+                    <span>🚪</span>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-container" style="padding: 2rem;">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Vaccinations</h1>
+                        <p class="page-subtitle">Track and manage vaccination records for all children</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="exportBtn">📥 Export Data</button>
+                        <div class="notification-bell" onclick="Notifications.toggle()">
+                            🔔
+                            <span class="bell-dot"></span>
+                        </div>
+                        <div class="notification-panel">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Children Grid -->
+                <div class="section-header">
+                    <h2>Select a Child</h2>
+                    <p>Choose a child to view their vaccination timeline</p>
+                </div>
+                <div class="children-grid" id="childrenGrid">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Vaccine Timeline -->
+                <div class="section-spacer" id="timelineSection" style="display: none;">
+                    <div class="section-header">
+                        <h2 id="timelineTitle">Vaccination Timeline</h2>
+                        <p id="timelineSubtitle">Complete vaccination schedule</p>
+                    </div>
+                    <div class="vaccine-timeline" id="vaccineTimeline">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Complete Vaccination Modal -->
+    <div id="completeModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Mark Vaccination Complete</h3>
+            <form id="completeForm" onsubmit="handleCompleteSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Batch Number</label>
+                    <input type="text" id="batchNumber" class="form-input" required placeholder="e.g. BCG-2024-001">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Completion Date</label>
+                    <input type="date" id="completionDate" class="form-input" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Mark Complete</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('completeModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/database.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/notifications.js"></script>
+    <script src="assets/js/app-logic.js"></script>
+
+    <script>
+        let selectedChildId = null;
+        let completeVaccineId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            if (!isLoggedIn()) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = getCurrentUser();
+            if (user.role !== 'hospital') {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Update user info
+            document.getElementById('userName').textContent = user.name;
+
+            // Load children
+            loadChildren();
+
+            // Setup logout
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('Are you sure you want to logout?')) {
+                    logout();
+                    window.location.href = 'login.html';
+                }
+            });
+
+            // Setup navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    if (this.getAttribute('data-page') !== 'vaccinations') {
+                        e.preventDefault();
+                        const page = this.getAttribute('data-page');
+                        window.location.href = `${page}.html`;
+                    }
+                });
+            });
+
+            // Setup export
+            document.getElementById('exportBtn').addEventListener('click', function() {
+                exportVaccinationData();
+            });
+        });
+
+        function loadChildren() {
+            const children = DB.getAll('children');
+            const childrenGrid = document.getElementById('childrenGrid');
+
+            if (children.length === 0) {
+                childrenGrid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div>👶</div>
+                        <p>No children registered yet</p>
+                        <p><a href="children.html" style="color: #667eea;">Register your first child</a></p>
+                    </div>
+                `;
+                return;
+            }
+
+            childrenGrid.innerHTML = children.map(child => {
+                const vaccinations = DB.getAll('vaccinations').filter(v => v.childId === child.id);
+                const completed = vaccinations.filter(v => v.status === 'completed').length;
+                const total = vaccinations.length;
+                const pending = total - completed;
+
+                return `
+                    <div class="child-card" onclick="selectChild('${child.id}')">
+                        <div class="child-name">${child.name}</div>
+                        <div class="child-details">
+                            DOB: ${formatDate(child.dateOfBirth)} • Age: ${calculateAge(child.dateOfBirth)}
+                        </div>
+                        <div class="child-stats">
+                            <div class="stat-item">
+                                <div class="stat-number">${completed}</div>
+                                <div class="stat-label">Done</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">${pending}</div>
+                                <div class="stat-label">Pending</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number">${total}</div>
+                                <div class="stat-label">Total</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectChild(childId) {
+            selectedChildId = childId;
+
+            // Update UI
+            document.querySelectorAll('.child-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+
+            // Show timeline
+            document.getElementById('timelineSection').style.display = 'block';
+
+            // Load vaccinations
+            loadVaccinations(childId);
+        }
+
+        function loadVaccinations(childId) {
+            const child = DB.getById('children', childId);
+            const vaccinations = DB.getAll('vaccinations').filter(v => v.childId === childId);
+
+            document.getElementById('timelineTitle').textContent = `${child.name}'s Vaccination Timeline`;
+            document.getElementById('timelineSubtitle').textContent = `Complete vaccination schedule for ${child.name}`;
+
+            const timeline = document.getElementById('vaccineTimeline');
+
+            if (vaccinations.length === 0) {
+                timeline.innerHTML = `
+                    <div class="empty-state">
+                        <div>💉</div>
+                        <p>No vaccinations scheduled yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by scheduled date
+            vaccinations.sort((a, b) => new Date(a.scheduledDate) - new Date(b.scheduledDate));
+
+            timeline.innerHTML = vaccinations.map(vac => {
+                const isOverdue = vac.status === 'pending' && new Date(vac.scheduledDate) < new Date();
+                const statusClass = isOverdue ? 'overdue' : vac.status;
+
+                return `
+                    <div class="vaccine-item">
+                        <div class="vaccine-info">
+                            <h4>${vac.vaccine} - Dose ${vac.dose}</h4>
+                            <p>Scheduled: ${formatDate(vac.scheduledDate)} ${vac.batchNumber ? `• Batch: ${vac.batchNumber}` : ''}</p>
+                        </div>
+                        <div class="vaccine-status ${statusClass}">${isOverdue ? 'OVERDUE' : vac.status.toUpperCase()}</div>
+                        <div class="vaccine-actions">
+                            ${vac.status === 'pending' ? `<button class="btn btn-primary btn-sm" onclick="openCompleteModal('${vac.id}')">Mark Done</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCompleteModal(vaccineId) {
+            completeVaccineId = vaccineId;
+            document.getElementById('completionDate').valueAsDate = new Date();
+            document.getElementById('completeModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function handleCompleteSubmit(e) {
+            e.preventDefault();
+            const batchNumber = document.getElementById('batchNumber').value;
+            const completionDate = document.getElementById('completionDate').value;
+            const user = getCurrentUser();
+
+            AppLogic.completeVaccination(completeVaccineId, user.id, batchNumber, completionDate);
+
+            closeModal('completeModal');
+
+            // Reload vaccinations for selected child
+            if (selectedChildId) {
+                loadVaccinations(selectedChildId);
+                loadChildren(); // Refresh stats
+            }
+        }
+
+        function exportVaccinationData() {
+            const children = DB.getAll('children');
+            const vaccinations = DB.getAll('vaccinations');
+
+            let csv = 'Child Name,DOB,Vaccine,Dose,Status,Scheduled Date,Completion Date,Batch Number\n';
+
+            vaccinations.forEach(vac => {
+                const child = children.find(c => c.id === vac.childId);
+                if (child) {
+                    csv += `"${child.name}","${child.dateOfBirth}","${vac.vaccine}","${vac.dose}","${vac.status}","${vac.scheduledDate}","${vac.completionDate || ''}","${vac.batchNumber || ''}"\n`;
+                }
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'vaccination-data.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+    <script src="assets/js/notifications.js"></script>
+    <script src="assets/js/navigation.js"></script>
+</body>
+</html>

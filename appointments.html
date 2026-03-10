@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - CVMS</title>
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shield-alt" style="color: var(--white); font-size: 24px;"></i>
+                <span class="sidebar-title">CVMS</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt nav-icon"></i>
+                    Dashboard
+                </a>
+                <a href="children.html" class="nav-item">
+                    <i class="fas fa-child nav-icon"></i>
+                    Children
+                </a>
+                <a href="vaccinations.html" class="nav-item">
+                    <i class="fas fa-syringe nav-icon"></i>
+                    Vaccinations
+                </a>
+                <a href="appointments.html" class="nav-item active">
+                    <i class="fas fa-calendar-check nav-icon"></i>
+                    Appointments
+                </a>
+                <a href="certificates.html" class="nav-item">
+                    <i class="fas fa-certificate nav-icon"></i>
+                    Certificates
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <i class="fas fa-cog nav-icon"></i>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="user-name">Loading...</div>
+                        <div class="user-role" id="user-role">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: 100%;" onclick="Utils.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-container">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title">
+                        <h1>Appointment Booking</h1>
+                        <p class="page-subtitle">Schedule and manage vaccination appointments</p>
+                    </div>
+                    <div class="page-actions">
+                        <button class="notification-bell" onclick="Notifications.toggle()">
+                            <i class="fas fa-bell"></i>
+                            <span class="bell-dot" id="bell-dot"></span>
+                        </button>
+                        <button class="btn btn-primary" onclick="openBookAppointmentModal()">
+                            <i class="fas fa-plus"></i>
+                            Book Appointment
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Appointments List -->
+                <div id="appointments-list" class="empty-state">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-spinner loading-spinner"></i>
+                    </div>
+                    <p>Loading appointments...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Book Appointment Modal -->
+    <div class="modal-overlay" id="book-appointment-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Book New Appointment</h3>
+                <button onclick="closeBookAppointmentModal()" style="background: none; border: none; font-size: var(--font-size-lg); cursor: pointer;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <form id="book-appointment-form">
+                <div class="form-group">
+                    <label class="form-label" for="appointment-child">
+                        <i class="fas fa-child" style="margin-right: var(--spacing-sm);"></i>
+                        Child *
+                    </label>
+                    <select id="appointment-child" class="form-select" required>
+                        <option value="">Select child</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="appointment-vaccine">
+                        <i class="fas fa-syringe" style="margin-right: var(--spacing-sm);"></i>
+                        Vaccine *
+                    </label>
+                    <select id="appointment-vaccine" class="form-select" required>
+                        <option value="">Select vaccine</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="appointment-date">
+                        <i class="fas fa-calendar" style="margin-right: var(--spacing-sm);"></i>
+                        Preferred Date *
+                    </label>
+                    <input type="date" id="appointment-date" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="appointment-time">
+                        <i class="fas fa-clock" style="margin-right: var(--spacing-sm);"></i>
+                        Preferred Time
+                    </label>
+                    <select id="appointment-time" class="form-select">
+                        <option value="">Select time</option>
+                        <option value="09:00">9:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="14:00">2:00 PM</option>
+                        <option value="15:00">3:00 PM</option>
+                        <option value="16:00">4:00 PM</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="appointment-notes">
+                        <i class="fas fa-sticky-note" style="margin-right: var(--spacing-sm);"></i>
+                        Additional Notes
+                    </label>
+                    <textarea id="appointment-notes" class="form-textarea" placeholder="Any special requirements or notes" rows="3"></textarea>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeBookAppointmentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-calendar-check"></i>
+                        Book Appointment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div class="notification-panel" id="notification-panel">
+        <div class="notification-header">
+            <h4>Notifications</h4>
+            <button onclick="Notifications.toggle()" style="background: none; border: none; font-size: var(--font-size-lg); cursor: pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="notification-list">
+            <!-- Notifications will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/database.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/notifications.js"></script>
+    <script src="assets/js/app-logic.js"></script>
+    <script>
+        // Global variables
+        let currentUser = null;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            currentUser = Utils.checkAuth();
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Update user info in sidebar
+            updateUserInfo();
+
+            // Initialize database
+            Database.init();
+
+            // Load appointments
+            loadAppointments();
+
+            // Check for notifications
+            Notifications.checkUpcomingVaccinations();
+        });
+
+        // Update user information in sidebar
+        function updateUserInfo() {
+            document.getElementById('user-name').textContent = currentUser.name;
+            document.getElementById('user-role').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+            document.getElementById('user-avatar').innerHTML = `<i class="fas fa-${currentUser.role === 'hospital' ? 'hospital' : 'user'}"></i>`;
+        }
+
+        // Load appointments
+        function loadAppointments() {
+            const container = document.getElementById('appointments-list');
+
+            let appointments = Database.getAll('appointments');
+
+            // Filter based on user role
+            if (currentUser.role === 'parent') {
+                // Parents see only their children's appointments
+                const userChildren = Database.getAll('children').filter(child => child.parentId === currentUser.id);
+                const childIds = userChildren.map(child => child.id);
+                appointments = appointments.filter(apt => childIds.includes(apt.childId));
+            }
+
+            if (appointments.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <p>No appointments scheduled</p>
+                        <button class="btn btn-primary" onclick="openBookAppointmentModal()">
+                            <i class="fas fa-plus"></i>
+                            Book Your First Appointment
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort by date
+            appointments.sort((a, b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
+
+            let html = '<div style="display: grid; gap: var(--spacing-lg);">';
+
+            appointments.forEach(appointment => {
+                const child = Database.getById('children', appointment.childId);
+                const vaccination = Database.getById('vaccinations', appointment.vaccinationId);
+                const appointmentDate = new Date(appointment.date + ' ' + appointment.time);
+                const isPast = appointmentDate < new Date();
+                const statusClass = appointment.status === 'confirmed' ? 'success' : (appointment.status === 'cancelled' ? 'danger' : 'warning');
+
+                if (child && vaccination) {
+                    html += `
+                        <div class="card">
+                            <div class="card-body">
+                                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-sm);">
+                                            <div style="width: 50px; height: 50px; border-radius: 50%; background: var(--primary-blue); display: flex; align-items: center; justify-content: center; color: white;">
+                                                <i class="fas fa-syringe"></i>
+                                            </div>
+                                            <div>
+                                                <h3 style="margin: 0; color: var(--gray-900);">${vaccination.vaccineName}</h3>
+                                                <p style="margin: 0; color: var(--gray-600); font-size: var(--font-size-sm);">
+                                                    ${child.name} • ${Utils.formatDate(appointment.date)} at ${appointment.time}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        ${appointment.notes ? `
+                                            <div style="margin-top: var(--spacing-sm); padding: var(--spacing-sm); background: var(--gray-50); border-radius: var(--radius-sm);">
+                                                <strong>Notes:</strong> ${appointment.notes}
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-sm);">
+                                        <span class="btn btn-${statusClass} btn-sm" style="pointer-events: none;">
+                                            ${appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                                        </span>
+                                        ${!isPast && appointment.status !== 'cancelled' ? `
+                                            <button class="btn btn-danger btn-sm" onclick="cancelAppointment('${appointment.id}')">
+                                                <i class="fas fa-times"></i>
+                                                Cancel
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Open book appointment modal
+        function openBookAppointmentModal() {
+            // Load children
+            const childSelect = document.getElementById('appointment-child');
+            childSelect.innerHTML = '<option value="">Select child</option>';
+
+            let children = [];
+            if (currentUser.role === 'parent') {
+                children = Database.getAll('children').filter(child => child.parentId === currentUser.id);
+            } else {
+                children = Database.getAll('children');
+            }
+
+            children.forEach(child => {
+                const option = document.createElement('option');
+                option.value = child.id;
+                option.textContent = child.name;
+                childSelect.appendChild(option);
+            });
+
+            // Set default date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('appointment-date').value = tomorrow.toISOString().split('T')[0];
+
+            document.getElementById('book-appointment-modal').classList.add('active');
+
+            // Handle child selection change to load vaccines
+            childSelect.addEventListener('change', function() {
+                loadVaccinesForChild(this.value);
+            });
+        }
+
+        // Load vaccines for selected child
+        function loadVaccinesForChild(childId) {
+            const vaccineSelect = document.getElementById('appointment-vaccine');
+            vaccineSelect.innerHTML = '<option value="">Select vaccine</option>';
+
+            if (!childId) return;
+
+            const vaccinations = Database.getAll('vaccinations')
+                .filter(v => v.childId === childId && !v.completed)
+                .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+
+            vaccinations.forEach(vaccination => {
+                const option = document.createElement('option');
+                option.value = vaccination.id;
+                option.textContent = `${vaccination.vaccineName} (Due: ${Utils.formatDate(vaccination.dueDate)})`;
+                vaccineSelect.appendChild(option);
+            });
+        }
+
+        // Close book appointment modal
+        function closeBookAppointmentModal() {
+            document.getElementById('book-appointment-modal').classList.remove('active');
+            document.getElementById('book-appointment-form').reset();
+        }
+
+        // Handle book appointment form submission
+        document.getElementById('book-appointment-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const appointmentData = {
+                childId: document.getElementById('appointment-child').value,
+                vaccinationId: document.getElementById('appointment-vaccine').value,
+                date: document.getElementById('appointment-date').value,
+                time: document.getElementById('appointment-time').value || '09:00',
+                notes: document.getElementById('appointment-notes').value,
+                status: 'pending',
+                createdAt: new Date().toISOString(),
+                createdBy: currentUser.id
+            };
+
+            try {
+                Database.create('appointments', appointmentData);
+                Notifications.send('Appointment Booked', 'Your appointment has been scheduled successfully!', 'success');
+                closeBookAppointmentModal();
+                loadAppointments();
+            } catch (error) {
+                Notifications.send('Error', error.message, 'error');
+            }
+        });
+
+        // Cancel appointment
+        function cancelAppointment(appointmentId) {
+            if (confirm('Are you sure you want to cancel this appointment?')) {
+                try {
+                    Database.update('appointments', appointmentId, { status: 'cancelled' });
+                    Notifications.send('Appointment Cancelled', 'Your appointment has been cancelled.', 'warning');
+                    loadAppointments();
+                } catch (error) {
+                    Notifications.send('Error', error.message, 'error');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="appointmentModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Book Appointment</h3>
+            <form id="appointmentForm" onsubmit="handleAppointmentSubmit(event)">
+                <div class="form-group">
+                    <label class="form-label">Select Child</label>
+                    <select id="appointmentChild" class="form-input" required>
+                        <option value="">-- Select Child --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hospital</label>
+                    <select id="appointmentHospital" class="form-input" required>
+                        <option value="">-- Select Hospital --</option>
+                        <option value="City Hospital">City Hospital</option>
+                        <option value="Health Center">Health Center</option>
+                        <option value="Primary Health Clinic">Primary Health Clinic</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" id="appointmentDate" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Time</label>
+                    <input type="time" id="appointmentTime" class="form-input" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">Book</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('appointmentModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/database.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/notifications.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!isLoggedIn()) { window.location.href = 'login.html'; return; }
+            const user = getCurrentUser();
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.role === 'parent' ? 'Parent' : 'Hospital';
+            loadChildren();
+            loadAppointments();
+            document.getElementById('logoutBtn').addEventListener('click', () => { if(confirm('Logout?')) { logout(); window.location.href = 'login.html'; } });
+        });
+
+        function loadChildren() {
+            const user = getCurrentUser();
+            let children = user.role === 'parent' ? DB.where('children', c => c.parentId === user.id) : DB.getAll('children');
+            document.getElementById('appointmentChild').innerHTML = '<option value="">-- Select Child --</option>' + children.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        function loadAppointments() {
+            const user = getCurrentUser();
+            const appointments = DB.getAll('appointments') || [];
+            const list = document.getElementById('appointmentsList');
+            const filtered = appointments.filter(a => user.role === 'parent' ? a.parentId === user.id : true);
+            if (filtered.length === 0) {
+                list.innerHTML = '<div style=\"text-align: center; padding: 60px 20px; color: #999; grid-column: 1/-1;\"><div style=\"font-size: 4rem; margin-bottom: 16px;\">📅</div><p>No appointments</p></div>';
+                return;
+            }
+            list.innerHTML = filtered.map(apt => {
+                const child = DB.getById('children', apt.childId);
+                return `
+                    <div style="background: white; border: 2px solid #e5e7eb; border-radius: 12px; padding: 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                            <h4 style="margin: 0; color: #1f2937;">${apt.hospital}</h4>
+                            <span style="display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: #dbeafe; color: #1e40af;">SCHEDULED</span>
+                        </div>
+                        <p style="margin: 4px 0; font-size: 0.9rem; color: #666;"><strong>Child:</strong> ${child ? child.name : 'Unknown'}</p>
+                        <p style="margin: 4px 0; font-size: 0.9rem; color: #666;"><strong>Date:</strong> ${new Date(apt.date).toLocaleDateString()}</p>
+                        <p style="margin: 4px 0; font-size: 0.9rem; color: #666;"><strong>Time:</strong> ${apt.time}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAppointmentSubmit(e) {
+            e.preventDefault();
+            const user = getCurrentUser();
+            const apt = {
+                id: 'apt-' + Date.now(),
+                parentId: user.id,
+                childId: document.getElementById('appointmentChild').value,
+                hospital: document.getElementById('appointmentHospital').value,
+                date: document.getElementById('appointmentDate').value,
+                time: document.getElementById('appointmentTime').value,
+                status: 'scheduled'
+            };
+            const appointments = DB.getAll('appointments') || [];
+            appointments.push(apt);
+            localStorage.setItem('cvms_appointments', JSON.stringify(appointments));
+            document.getElementById('appointmentForm').reset();
+            closeModal('appointmentModal');
+            loadAppointments();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    </script>
+</body>
+</html>

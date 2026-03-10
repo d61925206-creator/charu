@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CVMS</title>
+    <link rel="stylesheet" href="assets/css/components.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .login-header h1 {
+            color: #1f2937;
+            margin: 12px 0 4px 0;
+            font-size: 1.75rem;
+        }
+
+        .login-header p {
+            color: #666;
+            margin: 0;
+            font-size: 0.875rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.875rem;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .role-option {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .role-option input[type="radio"] {
+            display: none;
+        }
+
+        .role-option label {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin: 0;
+        }
+
+        .role-option input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+            font-weight: 600;
+        }
+
+        .btn-login {
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .demo-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .demo-btn {
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+
+        .demo-btn:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="login-icon">💉</div>
+            <h1>CVMS</h1>
+            <p>Child Vaccination Management System</p>
+        </div>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Select Your Role</label>
+                <div class="role-selector">
+                    <div class="role-option">
+                        <input type="radio" id="parent" name="role" value="parent" checked>
+                        <label for="parent">👨‍👩‍👧 Parent</label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" id="hospital" name="role" value="hospital">
+                        <label for="hospital">🏥 Hospital</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="your@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-login">Sign In</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
+            <p style="color: #666; font-size: 0.875rem; margin: 0 0 12px 0;">Try Demo Accounts</p>
+            <div class="demo-login">
+                <button type="button" class="demo-btn" onclick="demoLogin('parent', 'parent@cvms.com', 'password')">Parent Demo</button>
+                <button type="button" class="demo-btn" onclick="demoLogin('hospital', 'hospital@cvms.com', 'password')">Hospital Demo</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/database.js"></script>
+    <script src="assets/js/utils.js"></script>
+
+    <script>
+        // Initialize demo data on first load
+        function initializeDemoData() {
+            const users = DB.getAll('users');
+            if (users.length === 0) {
+                // Create demo users
+                DB.create('users', {
+                    email: 'parent@cvms.com',
+                    password: 'password',
+                    name: 'Demo Parent',
+                    role: 'parent'
+                });
+
+                DB.create('users', {
+                    email: 'hospital@cvms.com',
+                    password: 'password',
+                    name: 'City Hospital',
+                    role: 'hospital'
+                });
+
+                // Create demo child and vaccines
+                const parentId = DB.getAll('users')[0].id;
+                const child = DB.create('children', {
+                    parentId: parentId,
+                    name: 'Aarav Sharma',
+                    dob: '2023-06-15',
+                    gender: 'M',
+                    aadhaar: '123456789012'
+                });
+
+                // Generate vaccine schedule
+                const schedule = [
+                    { vaccine: 'BCG', age: '0', scheduledDate: '2023-06-15', status: 'completed', completedDate: '2023-06-15' },
+                    { vaccine: 'OPV/IPV 1', age: '6 weeks', scheduledDate: '2023-07-27', status: 'completed', completedDate: '2023-07-27' },
+                    { vaccine: 'Pentavalent 1', age: '6 weeks', scheduledDate: '2023-07-27', status: 'completed', completedDate: '2023-07-27' },
+                    { vaccine: 'OPV/IPV 2', age: '10 weeks', scheduledDate: '2023-08-24', status: 'completed', completedDate: '2023-08-24' },
+                    { vaccine: 'Measles/MR 1', age: '9-12 months', scheduledDate: '2024-03-15', status: 'pending', completedDate: null }
+                ];
+
+                schedule.forEach(v => {
+                    DB.create('vaccinations', {
+                        childId: child.id,
+                        ...v
+                    });
+                });
+            }
+        }
+
+        initializeDemoData();
+
+        function handleLogin(e) {
+            e.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.querySelector('input[name="role"]:checked').value;
+            const errorEl = document.getElementById('errorMessage');
+
+            try {
+                const user = loginUser(email, password);
+                
+                if (user.role !== role) {
+                    throw new Error('Invalid role for this account');
+                }
+
+                // Redirect based on role
+                if (user.role === 'parent') {
+                    window.location.href = 'children.html';
+                } else if (user.role === 'hospital') {
+                    window.location.href = 'dashboard.html';
+                }
+            } catch (error) {
+                errorEl.textContent = error.message;
+                errorEl.classList.add('show');
+                setTimeout(() => errorEl.classList.remove('show'), 4000);
+            }
+        }
+
+        function demoLogin(role, email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+            document.querySelector(`input[value="${role}"]`).checked = true;
+            handleLogin(new Event('submit'));
+        }
+    </script>
+</body>
+</html>
